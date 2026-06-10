@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beauty Pageant Scoring System</title>
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #f5e6c0;
+    --gold-dark: #8b6914;
+    --bg: #0a0a0f;
+    --bg2: #12121a;
+    --bg3: #1a1a26;
+    --bg4: #22223a;
+    --border: rgba(201,168,76,0.2);
+    --border2: rgba(201,168,76,0.4);
+    --text: #f0eadb;
+    --text2: #a89878;
+    --text3: #6b5e45;
+    --pink: #e8547a;
+    --pink-light: rgba(232,84,122,0.15);
+    --green: #4caf82;
+    --green-light: rgba(76,175,130,0.15);
+    --blue: #5a8fd4;
+    --blue-light: rgba(90,143,212,0.15);
+    --purple: #9b6dd4;
+    --purple-light: rgba(155,109,212,0.15);
+    --danger: #e85454;
+    --danger-light: rgba(232,84,84,0.12);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:var(--bg); color:var(--text); font-family:'Segoe UI',system-ui,sans-serif; min-height:100vh; }
+ 
+  /* ===== TYPOGRAPHY ===== */
+  h1 { font-size:28px; font-weight:300; letter-spacing:0.15em; text-transform:uppercase; }
+  h2 { font-size:20px; font-weight:400; letter-spacing:0.08em; }
+  h3 { font-size:15px; font-weight:500; }
+  p, td, th, label, input, select, button { font-size:14px; }
+ 
+  /* ===== LAYOUT ===== */
+  #app { min-height:100vh; }
+  .page { display:none; min-height:100vh; padding:2rem; }
+  .page.active { display:flex; flex-direction:column; }
+  .container { max-width:1100px; margin:0 auto; width:100%; }
+ 
+  /* ===== GOLD DIVIDER ===== */
+  .gold-line { height:1px; background:linear-gradient(90deg,transparent,var(--gold),transparent); margin:1.5rem 0; }
+  .gold-dot::before { content:'◆'; color:var(--gold); font-size:10px; margin-right:8px; }
+ 
+  /* ===== HEADER BAR ===== */
+  .topbar { background:var(--bg2); border-bottom:1px solid var(--border); padding:1rem 2rem; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:100; }
+  .topbar-title { display:flex; align-items:center; gap:12px; }
+  .crown-icon { color:var(--gold); font-size:22px; }
+  .topbar-actions { display:flex; gap:8px; }
+ 
+  /* ===== BUTTONS ===== */
+  .btn { padding:9px 20px; border-radius:6px; border:1px solid var(--border2); background:transparent; color:var(--text); cursor:pointer; font-size:13px; letter-spacing:0.05em; transition:all 0.2s; white-space:nowrap; }
+  .btn:hover { background:rgba(201,168,76,0.1); border-color:var(--gold); }
+  .btn-gold { background:var(--gold); color:#0a0a0f; border-color:var(--gold); font-weight:600; }
+  .btn-gold:hover { background:#e0ba5a; }
+  .btn-danger { border-color:var(--danger); color:var(--danger); }
+  .btn-danger:hover { background:var(--danger-light); }
+  .btn-sm { padding:6px 14px; font-size:12px; }
+  .btn-full { width:100%; justify-content:center; display:flex; }
+ 
+  /* ===== CARDS ===== */
+  .card { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:1.5rem; }
+  .card-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+ 
+  /* ===== FORM ===== */
+  .form-group { margin-bottom:1rem; }
+  .form-group label { display:block; font-size:12px; color:var(--text2); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:6px; }
+  .form-group input, .form-group select {
+    width:100%; background:var(--bg3); border:1px solid var(--border); border-radius:6px;
+    padding:10px 14px; color:var(--text); font-size:14px; outline:none; transition:border 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color:var(--gold); }
+  .form-group select option { background:var(--bg3); }
+ 
+  /* ===== BADGE ===== */
+  .badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; }
+  .badge-gold { background:rgba(201,168,76,0.15); color:var(--gold); border:1px solid rgba(201,168,76,0.3); }
+  .badge-green { background:var(--green-light); color:var(--green); }
+  .badge-pink { background:var(--pink-light); color:var(--pink); }
+  .badge-blue { background:var(--blue-light); color:var(--blue); }
+  .badge-purple { background:var(--purple-light); color:var(--purple); }
+  .badge-gray { background:rgba(255,255,255,0.06); color:var(--text2); }
+ 
+  /* ===== TABLE ===== */
+  .table-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:var(--bg3); color:var(--text2); font-size:11px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; padding:10px 14px; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:10px 14px; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,0.02); }
+  .rank-cell { width:40px; font-size:13px; font-weight:600; color:var(--gold); }
+ 
+  /* ===== SCORE INPUT ===== */
+  .score-input-wrap { display:flex; align-items:center; gap:6px; }
+  .score-input-wrap input[type=number] {
+    width:64px; background:var(--bg3); border:1px solid var(--border); border-radius:6px;
+    padding:7px 10px; color:var(--text); font-size:14px; text-align:center; outline:none;
+  }
+  .score-input-wrap input:focus { border-color:var(--gold); }
+  .score-max { font-size:11px; color:var(--text3); }
+ 
+  /* ===== PROGRESS BAR ===== */
+  .progress { height:3px; background:var(--bg4); border-radius:2px; overflow:hidden; margin-top:4px; }
+  .progress-fill { height:100%; background:var(--gold); border-radius:2px; transition:width 0.3s; }
+ 
+  /* ===== GRID ===== */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; }
+ 
+  /* ===== STAT CARD ===== */
+  .stat-card { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:1rem 1.25rem; }
+  .stat-label { font-size:11px; color:var(--text3); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:4px; }
+  .stat-value { font-size:26px; font-weight:300; color:var(--text); letter-spacing:0.04em; }
+  .stat-sub { font-size:11px; color:var(--text2); margin-top:2px; }
+ 
+  /* ===== LOGIN ===== */
+  #page-login { align-items:center; justify-content:center; background:radial-gradient(ellipse at center,#1a1230 0%,var(--bg) 70%); }
+  .login-box { width:100%; max-width:420px; }
+  .login-crown { font-size:48px; color:var(--gold); text-align:center; margin-bottom:1rem; animation:float 3s ease-in-out infinite; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .login-title { text-align:center; font-size:12px; letter-spacing:0.3em; text-transform:uppercase; color:var(--text2); margin-bottom:0.5rem; }
+  .login-main-title { text-align:center; font-size:24px; font-weight:300; letter-spacing:0.15em; color:var(--gold); margin-bottom:0.25rem; }
+  .login-year { text-align:center; font-size:13px; color:var(--text3); margin-bottom:2rem; }
+ 
+  /* ===== JUDGE LOGIN ===== */
+  #page-judge-login { align-items:center; justify-content:center; }
+  .judge-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:1rem; margin-top:1rem; }
+  .judge-card { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:1rem; cursor:pointer; transition:all 0.2s; text-align:center; }
+  .judge-card:hover { border-color:var(--gold); background:rgba(201,168,76,0.05); }
+  .judge-avatar { width:52px; height:52px; border-radius:50%; background:var(--bg4); border:2px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:18px; font-weight:500; color:var(--gold); margin:0 auto 8px; }
+  .judge-name-text { font-size:13px; font-weight:500; }
+  .judge-role { font-size:11px; color:var(--text3); margin-top:2px; }
+ 
+  /* ===== SCORING PAGE ===== */
+  .round-tab-bar { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .round-tab { padding:8px 16px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--text2); cursor:pointer; font-size:12px; letter-spacing:0.06em; transition:all 0.2s; }
+  .round-tab.active { background:var(--gold); color:#0a0a0f; border-color:var(--gold); font-weight:600; }
+  .round-tab:disabled { opacity:0.3; cursor:not-allowed; }
+ 
+  .contestant-score-row { background:var(--bg2); border:1px solid var(--border); border-radius:8px; padding:12px 16px; margin-bottom:8px; display:flex; align-items:center; gap:12px; }
+  .contestant-num { width:36px; height:36px; border-radius:50%; background:var(--bg4); border:1px solid var(--border2); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; color:var(--gold); flex-shrink:0; }
+  .contestant-info { flex:1; min-width:0; }
+  .contestant-info .name { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .contestant-info .country { font-size:11px; color:var(--text3); }
+  .criteria-inputs { display:flex; gap:8px; flex-wrap:wrap; }
+  .criteria-item { display:flex; flex-direction:column; align-items:center; gap:3px; }
+  .criteria-label { font-size:10px; color:var(--text3); white-space:nowrap; }
+  .criteria-input { width:56px; background:var(--bg3); border:1px solid var(--border); border-radius:5px; padding:6px 8px; color:var(--text); font-size:13px; text-align:center; outline:none; }
+  .criteria-input:focus { border-color:var(--gold); }
+  .row-total { min-width:50px; text-align:right; }
+  .row-total .score-num { font-size:16px; font-weight:600; color:var(--gold); }
+  .row-total .score-denom { font-size:11px; color:var(--text3); }
+ 
+  /* ===== ADMIN ===== */
+  .tab-bar { display:flex; gap:2px; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+  .tab { padding:10px 20px; border:none; background:transparent; color:var(--text2); cursor:pointer; font-size:13px; border-bottom:2px solid transparent; transition:all 0.2s; }
+  .tab.active { color:var(--gold); border-bottom-color:var(--gold); }
+ 
+  /* ===== TOAST ===== */
+  .toast { position:fixed; bottom:24px; right:24px; background:var(--bg3); border:1px solid var(--border2); border-radius:8px; padding:12px 20px; font-size:13px; z-index:999; opacity:0; transform:translateY(10px); transition:all 0.3s; pointer-events:none; }
+  .toast.show { opacity:1; transform:translateY(0); }
+  .toast.success { border-color:var(--green); color:var(--green); }
+  .toast.error { border-color:var(--danger); color:var(--danger); }
+ 
+  /* ===== MODAL ===== */
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.7); z-index:200; display:none; align-items:center; justify-content:center; padding:1rem; }
+  .modal-bg.open { display:flex; }
+  .modal { background:var(--bg2); border:1px solid var(--border2); border-radius:14px; width:100%; max-width:500px; padding:2rem; }
+  .modal-title { font-size:18px; font-weight:400; color:var(--gold); margin-bottom:1.5rem; letter-spacing:0.05em; }
+ 
+  /* ===== ANNOUNCE ===== */
+  .podium-wrap { display:flex; align-items:flex-end; justify-content:center; gap:12px; margin:2rem 0; }
+  .podium-spot { display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .podium-avatar { border-radius:50%; border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-weight:600; color:var(--gold); background:var(--bg3); }
+  .podium-block { border-radius:6px 6px 0 0; background:var(--bg3); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:300; color:var(--gold); }
+  .crown-glow { text-shadow:0 0 20px rgba(201,168,76,0.6); }
+ 
+  /* ===== RESP ===== */
+  @media(max-width:700px) {
+    .grid-2,.grid-3,.grid-4 { grid-template-columns:1fr; }
+    .criteria-inputs { gap:5px; }
+    .criteria-input { width:48px; font-size:12px; }
+    .page { padding:1rem; }
+    h1 { font-size:20px; }
+  }
+  @media(max-width:900px) {
+    .grid-4 { grid-template-columns:repeat(2,1fr); }
+  }
+ 
+  .hidden { display:none !important; }
+  .text-center { text-align:center; }
+  .text-right { text-align:right; }
+  .text-gold { color:var(--gold); }
+  .text-muted { color:var(--text2); }
+  .text-small { font-size:12px; }
+  .mb-1 { margin-bottom:0.5rem; }
+  .mb-2 { margin-bottom:1rem; }
+  .mb-3 { margin-bottom:1.5rem; }
+  .mt-2 { margin-top:1rem; }
+  .flex { display:flex; }
+  .items-center { align-items:center; }
+  .gap-2 { gap:0.5rem; }
+  .gap-3 { gap:1rem; }
+  .flex-1 { flex:1; }
+  .w-full { width:100%; }
+ 
+  .section-title { font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--text3); margin-bottom:0.75rem; }
+  .empty-state { text-align:center; padding:3rem 1rem; color:var(--text3); }
+  .empty-state svg { margin-bottom:1rem; opacity:0.3; }
+ 
+  .round-info-bar { background:var(--bg3); border:1px solid var(--border); border-radius:8px; padding:10px 16px; margin-bottom:1rem; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+ 
+  .finalist-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; background:var(--bg3); border:1px solid var(--border); border-radius:20px; font-size:12px; margin:3px; }
+  .finalist-chip.qualified { border-color:var(--green); color:var(--green); background:var(--green-light); }
+ 
+  .score-saved-dot { width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; margin-right:4px; }
+</style>
+</head>
+<body>
+ 
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+ 
+<!-- ===================== PAGE: LOGIN (System Entry) ===================== -->
+<div id="page-login" class="page active">
+  <div class="login-box">
+    <div class="login-crown">♛</div>
+    <div class="login-title">Miss Universe Organization</div>
+    <div class="login-main-title">PAGEANT SCORING</div>
+    <div class="login-year">Official Judging System 2025</div>
+    <div class="gold-line"></div>
+    <div class="card mt-2">
+      <div class="form-group">
+        <label>ชื่อผู้ใช้ (Username)</label>
+        <input type="text" id="login-user" placeholder="กรอก username" autocomplete="off">
+      </div>
+      <div class="form-group">
+        <label>รหัสผ่าน (Password)</label>
+        <input type="password" id="login-pass" placeholder="กรอก password">
+      </div>
+      <button class="btn btn-gold btn-full mt-2" onclick="doLogin()">เข้าสู่ระบบ</button>
+    </div>
+    <div style="margin-top:1rem;text-align:center;font-size:11px;color:var(--text3);">
+      กรรมการ: ชื่อกรรมการ / รหัสที่กำหนด &nbsp;|&nbsp; แอดมิน: 123 / 123
+    </div>
+  </div>
+</div>
+ 
+<!-- ===================== PAGE: JUDGE LOGIN (Pick judge) ===================== -->
+<div id="page-judge-login" class="page">
+  <div class="container" style="max-width:700px;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <div style="font-size:11px;letter-spacing:0.2em;color:var(--text3);text-transform:uppercase;margin-bottom:4px;">เลือกบัญชีกรรมการ</div>
+      <h1 style="color:var(--gold);">Select Judge Account</h1>
+    </div>
+    <div class="judge-cards-grid" id="judge-grid"></div>
+    <div class="gold-line"></div>
+    <div style="text-align:center;">
+      <button class="btn btn-sm" onclick="showPage('page-login')">← ออกจากระบบ</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ===================== PAGE: JUDGE SCORING ===================== -->
+<div id="page-scoring" class="page" style="padding:0;">
+  <div class="topbar">
+    <div class="topbar-title">
+      <span class="crown-icon">♛</span>
+      <div>
+        <div style="font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;">Pageant Scoring</div>
+        <div id="judge-name-display" style="font-size:15px;font-weight:500;color:var(--gold);"></div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="scoring-round-badge" class="badge badge-gold"></span>
+      <button class="btn btn-sm" onclick="logoutJudge()">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div style="padding:1.5rem;" id="scoring-body">
+    <div class="round-tab-bar" id="scoring-round-tabs"></div>
+    <div id="scoring-content"></div>
+  </div>
+</div>
+ 
+<!-- ===================== PAGE: ADMIN ===================== -->
+<div id="page-admin" class="page" style="padding:0;">
+  <div class="topbar">
+    <div class="topbar-title">
+      <span class="crown-icon">♛</span>
+      <div>
+        <div style="font-size:11px;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;">Admin Dashboard</div>
+        <div style="font-size:15px;font-weight:500;color:var(--gold);">ระบบหลังบ้าน</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-sm" onclick="showPage('page-login')">ออกจากระบบ</button>
+    </div>
+  </div>
+  <div style="padding:1.5rem;">
+    <div class="container">
+      <div class="tab-bar" id="admin-tabs">
+        <button class="tab active" onclick="adminTab('overview')" data-tab="overview">ภาพรวม</button>
+        <button class="tab" onclick="adminTab('round')" data-tab="round">จัดการรอบ</button>
+        <button class="tab" onclick="adminTab('judges')" data-tab="judges">กรรมการ</button>
+        <button class="tab" onclick="adminTab('results')" data-tab="results">ผลคะแนน</button>
+        <button class="tab" onclick="adminTab('announce')" data-tab="announce">ประกาศผล</button>
+      </div>
+      <div id="admin-content"></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- MODAL: Add Judge -->
+<div class="modal-bg" id="modal-add-judge">
+  <div class="modal">
+    <div class="modal-title">➕ เพิ่มกรรมการ</div>
+    <div class="form-group"><label>ชื่อกรรมการ</label><input type="text" id="new-judge-name" placeholder="ชื่อ-นามสกุล"></div>
+    <div class="form-group"><label>ตำแหน่ง / Role</label><input type="text" id="new-judge-role" placeholder="เช่น หัวหน้ากรรมการ"></div>
+    <div class="form-group"><label>รหัสผ่าน</label><input type="password" id="new-judge-pass" placeholder="กำหนดรหัสผ่าน"></div>
+    <div style="display:flex;gap:8px;margin-top:1rem;">
+      <button class="btn flex-1" onclick="closeModal('modal-add-judge')">ยกเลิก</button>
+      <button class="btn btn-gold flex-1" onclick="addJudge()">บันทึก</button>
+    </div>
+  </div>
+</div>
+ 
+<!-- MODAL: Confirm Advance -->
+<div class="modal-bg" id="modal-advance">
+  <div class="modal">
+    <div class="modal-title">✓ ยืนยันการคัดเลือก</div>
+    <div id="advance-confirm-body"></div>
+    <div style="display:flex;gap:8px;margin-top:1.5rem;">
+      <button class="btn flex-1" onclick="closeModal('modal-advance')">ยกเลิก</button>
+      <button class="btn btn-gold flex-1" onclick="confirmAdvance()">ยืนยัน & เปิดรอบถัดไป</button>
+    </div>
+  </div>
+</div>
+ 
+<script>
+// ===================== DATA =====================
+const CONTESTANTS = [
+  {id:1,name:"Maria Emma Diamala",country:"Côte d'Ivoire"},
+  {id:2,name:"Yamilex Hernandez",country:"Dominican Republic"},
+  {id:3,name:"Faith Maria Porter",country:"Ghana"},
+  {id:4,name:"Duygu Çakmak",country:"Türkiye"},
+  {id:5,name:"Vanessa Pulgarin",country:"Colombia"},
+  {id:6,name:"Faddya Halabi",country:"Italy"},
+  {id:7,name:"Suheyn Cipriani",country:"Cebu"},
+  {id:8,name:"Talisha White",country:"US Virgin Islands"},
+  {id:9,name:"Sukie Cheema",country:"USA"},
+  {id:10,name:"Dela Deniya",country:"Indonesia"},
+  {id:11,name:"Melania Villalta",country:"Costa Rica"},
+  {id:12,name:"Sanskriti Bhatta",country:"Nepal"},
+  {id:13,name:"Isabella Santiago",country:"Colombia"},
+  {id:14,name:"Priscilla Londoño",country:"Colombia"},
+  {id:15,name:"Angel Bhathal",country:"Canada"},
+  {id:16,name:"Lizi Qin",country:"China"},
+  {id:17,name:"Kelly van den Dungen",country:"Netherlands"},
+  {id:18,name:"Mariana Beckov",country:"Czech Republic"},
+  {id:19,name:"Francia Cortés",country:"Mexico"},
+  {id:20,name:"Samantha Quenedit",country:"Ecuador"},
+  {id:21,name:"Sthefany Gutiérrez",country:"Venezuela"},
+  {id:22,name:"Nadyalee Torre",country:"Puerto Rico"},
+  {id:23,name:"Tishani Perera",country:"Sri Lanka"},
+  {id:24,name:"Elsa Kodchakorn Korntrakoon",country:"Thailand"},
+  {id:25,name:"Lattana Munvilay",country:"Laos"},
+  {id:26,name:"Imelda Schweighart",country:"Philippines"},
+  {id:27,name:"Mejreme Hajdaraj",country:"Kosovo"},
+  {id:28,name:"Fationa Ndokaj",country:"Albania"},
+  {id:29,name:"Selene Bublitz",country:"Argentina"},
+  {id:30,name:"Yining Wang",country:"Hong Kong"},
+  {id:31,name:"Makeeba Kaaya",country:"Ghana"},
+  {id:32,name:"Domiah Lihonde",country:"Zambia"},
+  {id:33,name:"Gazini Ganados",country:"Philippines"},
+  {id:34,name:"Elizabeth Cron",country:"Romania"},
+  {id:35,name:"Minnie Aengman",country:"Laos"},
+  {id:36,name:"Zhou Peiyue",country:"China"},
+  {id:37,name:"Nicole Puello",country:"Dominican Republic"},
+  {id:38,name:"Mika",country:"China"},
+  {id:39,name:"Keylyn Trajano",country:"Philippines"},
+  {id:40,name:"Siqi Jiang",country:"China"},
+  {id:41,name:"Danilka German Lerebours",country:"Dominican Republic"},
+  {id:42,name:"Jana Marvanová",country:"Czech Republic"},
+  {id:43,name:"Azzaya Tsogt-Ochir",country:"Mongolia"},
+  {id:44,name:"Carry Xie Lu Dan",country:"China"},
+  {id:45,name:"Sonia Xuziyan",country:"China"},
+  {id:46,name:"Tharina Botes",country:"Thailand"},
+  {id:47,name:"Melisha Lin",country:"Indonesia"},
+  {id:48,name:"Fuschia Anne Ravena",country:"Philippines"},
+  {id:49,name:"Qatrisha Zairyah",country:"Singapore"},
+  {id:50,name:"Alexia Núñez",country:"Philippines"},
+  {id:51,name:"Thet San Andersen",country:"Myanmar"},
+  {id:52,name:"Sanjana Sekharmantri",country:"India"},
+  {id:53,name:"Yuka Oyama",country:"Japan"},
+  {id:54,name:"Lilia Gzraryan",country:"Armenia"},
+  {id:55,name:"Harriotte Lane",country:"United Kingdom"},
+  {id:56,name:"Alexandra Zanela",country:"Canada"},
+  {id:57,name:"Nguyen Huong Giang",country:"Vietnam"},
+  {id:58,name:"Chabeli Peña",country:"Dominican Republic"},
+  {id:59,name:"Yada Theppanom",country:"Thailand"},
+  {id:60,name:"Demi-Leigh Nel-Peters",country:"South Africa"},
+];
+ 
+const ROUNDS = [
+  {key:'top20', label:'Top 20', size:20, prev:null, criteria:['ความสวย','การเดิน','ชุดราตรี','ชุดว่ายน้ำ']},
+  {key:'top15', label:'Top 15', size:15, prev:'top20', criteria:['การเดิน','ความสวย']},
+  {key:'top10', label:'Top 10', size:10, prev:'top15', criteria:['ชุดราตรี','ความสวย']},
+  {key:'top5',  label:'Top 5',  size:5,  prev:'top10', criteria:['การตอบคำถาม']},
+  {key:'top3',  label:'Top 3',  size:3,  prev:'top5',  criteria:['การตอบคำถาม']},
+];
+ 
+const MAX_SCORE = 10;
+ 
+// ===================== STATE =====================
+let state = {
+  judges: [
+    {id:'j1',name:'กรรมการที่ 1',role:'หัวหน้ากรรมการ',pass:'j1'},
+    {id:'j2',name:'กรรมการที่ 2',role:'กรรมการ',pass:'j2'},
+    {id:'j3',name:'กรรมการที่ 3',role:'กรรมการ',pass:'j3'},
+  ],
+  currentRound: 'top20',
+  openRounds: ['top20'],
+  qualified: { top20: CONTESTANTS.map(c=>c.id), top15:[], top10:[], top5:[], top3:[] },
+  scores: {},        // scores[judgeId][roundKey][contestantId][criteriaIdx]
+  submitted: {},     // submitted[judgeId][roundKey] = true/false
+  pendingAdvance: null,
+  currentJudge: null,
+  isAdmin: false,
+  adminTab: 'overview',
+};
+try { const s = localStorage.getItem('pgState'); if(s) state = JSON.parse(s); } catch(e){}
+ 
+function saveState() { try { localStorage.setItem('pgState',JSON.stringify(state)); } catch(e){} }
+ 
+// ===================== UTILS =====================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function showToast(msg,type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast show '+(type);
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function getInitials(name) { return name.split(' ').map(w=>w[0]).join('').substr(0,2).toUpperCase(); }
+function getRound(key) { return ROUNDS.find(r=>r.key===key); }
+function getContestant(id) { return CONTESTANTS.find(c=>c.id===id); }
+ 
+function getJudgeScore(judgeId, roundKey, contestantId, cIdx) {
+  return (state.scores[judgeId]?.[roundKey]?.[contestantId]?.[cIdx]) ?? '';
+}
+function setJudgeScore(judgeId, roundKey, contestantId, cIdx, val) {
+  if(!state.scores[judgeId]) state.scores[judgeId]={};
+  if(!state.scores[judgeId][roundKey]) state.scores[judgeId][roundKey]={};
+  if(!state.scores[judgeId][roundKey][contestantId]) state.scores[judgeId][roundKey][contestantId]={};
+  state.scores[judgeId][roundKey][contestantId][cIdx] = val;
+  saveState();
+}
+function getContestantTotal(judgeId, roundKey, contestantId) {
+  const round = getRound(roundKey);
+  let total = 0;
+  round.criteria.forEach((_,i)=>{
+    const v = parseFloat(getJudgeScore(judgeId,roundKey,contestantId,i));
+    if(!isNaN(v)) total += v;
+  });
+  return total;
+}
+function getAllJudgesTotal(roundKey, contestantId) {
+  let total = 0;
+  state.judges.forEach(j=>{
+    total += getContestantTotal(j.id, roundKey, contestantId);
+  });
+  return total;
+}
+function getMaxPossible(roundKey) {
+  const r = getRound(roundKey);
+  return r.criteria.length * MAX_SCORE * state.judges.length;
+}
+function getRankedQualified(roundKey) {
+  const qIds = state.qualified[roundKey];
+  return [...qIds].sort((a,b)=>getAllJudgesTotal(roundKey,b)-getAllJudgesTotal(roundKey,a));
+}
+ 
+// ===================== LOGIN =====================
+function doLogin() {
+  const u = document.getElementById('login-user').value.trim();
+  const p = document.getElementById('login-pass').value.trim();
+  if(u==='123' && p==='123') {
+    state.isAdmin=true; state.currentJudge=null; saveState();
+    showPage('page-admin'); renderAdmin();
+    return;
+  }
+  const judge = state.judges.find(j=>j.name===u && j.pass===p)
+               || state.judges.find(j=>j.id===u && j.pass===p);
+  if(judge) {
+    state.currentJudge=judge.id; state.isAdmin=false; saveState();
+    enterJudge(judge.id); return;
+  }
+  showToast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง','error');
+}
+function enterJudge(judgeId) {
+  const j = state.judges.find(x=>x.id===judgeId);
+  if(!j) return;
+  state.currentJudge = judgeId; saveState();
+  document.getElementById('judge-name-display').textContent = j.name;
+  renderScoringTabs();
+  renderScoringContent(state.currentRound);
+  showPage('page-scoring');
+}
+function logoutJudge() {
+  state.currentJudge=null; saveState();
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  showPage('page-login');
+}
+ 
+// ===================== SCORING PAGE =====================
+function renderScoringTabs() {
+  const el = document.getElementById('scoring-round-tabs');
+  el.innerHTML = ROUNDS.map(r=>{
+    const open = state.openRounds.includes(r.key);
+    const active = r.key===state.currentRound;
+    const qSize = state.qualified[r.key]?.length || 0;
+    return `<button class="round-tab ${active?'active':''}" ${open?'':'disabled'} onclick="switchScoringRound('${r.key}')">
+      ${r.label} ${open?`<span style="font-size:10px;opacity:0.7">(${qSize})</span>`:'🔒'}
+    </button>`;
+  }).join('');
+  const rb = document.getElementById('scoring-round-badge');
+  const curRound = getRound(state.currentRound);
+  rb.textContent = curRound.label;
+}
+function switchScoringRound(key) {
+  if(!state.openRounds.includes(key)) return;
+  state.currentRound = key; saveState();
+  renderScoringTabs();
+  renderScoringContent(key);
+}
+function renderScoringContent(roundKey) {
+  const judgeId = state.currentJudge;
+  const round = getRound(roundKey);
+  const qIds = state.qualified[roundKey];
+  const isSubmitted = state.submitted?.[judgeId]?.[roundKey];
+  const el = document.getElementById('scoring-content');
+ 
+  const maxPerContestant = round.criteria.length * MAX_SCORE;
+ 
+  let html = `<div class="round-info-bar">
+    <span class="badge badge-gold">${round.label}</span>
+    <span style="font-size:12px;color:var(--text2);">ผู้เข้าแข่งขัน <b style="color:var(--text)">${qIds.length} คน</b></span>
+    <span style="font-size:12px;color:var(--text2);">เกณฑ์การให้คะแนน:</span>
+    ${round.criteria.map(c=>`<span class="badge badge-blue">${c}</span>`).join('')}
+    <span style="font-size:12px;color:var(--text2);">คะแนนสูงสุด/คน: <b style="color:var(--text)">${maxPerContestant}</b></span>
+  </div>`;
+ 
+  if(isSubmitted) {
+    html += `<div style="background:var(--green-light);border:1px solid var(--green);border-radius:8px;padding:12px 16px;margin-bottom:1rem;font-size:13px;color:var(--green);">
+      ✓ บันทึกคะแนนรอบนี้เรียบร้อยแล้ว — รอผู้ดูแลระบบอนุมัติ
+    </div>`;
+  }
+ 
+  qIds.forEach(cid=>{
+    const c = getContestant(cid);
+    if(!c) return;
+    let rowTotal = 0;
+    round.criteria.forEach((_,i)=>{
+      const v = parseFloat(getJudgeScore(judgeId,roundKey,cid,i));
+      if(!isNaN(v)) rowTotal+=v;
+    });
+    const pct = maxPerContestant>0 ? (rowTotal/maxPerContestant*100).toFixed(0) : 0;
+    html += `<div class="contestant-score-row">
+      <div class="contestant-num">${cid}</div>
+      <div class="contestant-info">
+        <div class="name">${c.name}</div>
+        <div class="country">${c.country}</div>
+        <div class="progress mt-2"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div class="criteria-inputs">
+        ${round.criteria.map((cr,i)=>`
+          <div class="criteria-item">
+            <div class="criteria-label">${cr}</div>
+            <input class="criteria-input" type="number" min="0" max="10" step="0.5"
+              value="${getJudgeScore(judgeId,roundKey,cid,i)}"
+              ${isSubmitted?'disabled':''}
+              oninput="updateScore('${judgeId}','${roundKey}',${cid},${i},this.value)"
+              placeholder="—">
+          </div>
+        `).join('')}
+      </div>
+      <div class="row-total">
+        <div class="score-num" id="row-total-${cid}">${rowTotal}</div>
+        <div class="score-denom">/ ${maxPerContestant}</div>
+      </div>
+    </div>`;
+  });
+ 
+  if(!isSubmitted) {
+    html += `<div style="margin-top:1.5rem;text-align:right;">
+      <button class="btn btn-gold" onclick="submitScores('${roundKey}')">💾 บันทึกคะแนนรอบนี้</button>
+    </div>`;
+  }
+ 
+  el.innerHTML = html;
+}
+ 
+function updateScore(judgeId, roundKey, cid, cIdx, val) {
+  let v = parseFloat(val);
+  if(isNaN(v)) v = '';
+  else v = Math.min(MAX_SCORE, Math.max(0, v));
+  setJudgeScore(judgeId, roundKey, cid, cIdx, v===''?'':v);
+  const round = getRound(roundKey);
+  const maxPerC = round.criteria.length * MAX_SCORE;
+  let total = 0;
+  round.criteria.forEach((_,i)=>{
+    const s = parseFloat(getJudgeScore(judgeId,roundKey,cid,i));
+    if(!isNaN(s)) total+=s;
+  });
+  const el = document.getElementById(`row-total-${cid}`);
+  if(el) el.textContent = total;
+  // update progress
+  const row = el?.closest('.contestant-score-row');
+  if(row) {
+    const fill = row.querySelector('.progress-fill');
+    if(fill) fill.style.width = (maxPerC>0?total/maxPerC*100:0)+'%';
+  }
+}
+ 
+function submitScores(roundKey) {
+  const judgeId = state.currentJudge;
+  if(!state.submitted[judgeId]) state.submitted[judgeId]={};
+  state.submitted[judgeId][roundKey] = true;
+  saveState();
+  showToast('บันทึกคะแนนเรียบร้อย ✓');
+  renderScoringContent(roundKey);
+}
+ 
+// ===================== ADMIN =====================
+function renderAdmin() {
+  const tab = state.adminTab || 'overview';
+  document.querySelectorAll('#admin-tabs .tab').forEach(t=>{
+    t.classList.toggle('active', t.dataset.tab===tab);
+  });
+  const el = document.getElementById('admin-content');
+  if(tab==='overview') el.innerHTML = renderAdminOverview();
+  else if(tab==='round') el.innerHTML = renderAdminRound();
+  else if(tab==='judges') el.innerHTML = renderAdminJudges();
+  else if(tab==='results') el.innerHTML = renderAdminResults();
+  else if(tab==='announce') el.innerHTML = renderAdminAnnounce();
+}
+function adminTab(t) { state.adminTab=t; saveState(); renderAdmin(); }
+ 
+function renderAdminOverview() {
+  const totalJudges = state.judges.length;
+  const curRound = getRound(state.currentRound);
+  const submittedCount = state.judges.filter(j=>state.submitted?.[j.id]?.[state.currentRound]).length;
+  return `
+    <div class="grid-4 mb-3">
+      <div class="stat-card"><div class="stat-label">ผู้เข้าแข่งขัน</div><div class="stat-value">${CONTESTANTS.length}</div><div class="stat-sub">คน</div></div>
+      <div class="stat-card"><div class="stat-label">กรรมการ</div><div class="stat-value">${totalJudges}</div><div class="stat-sub">ท่าน</div></div>
+      <div class="stat-card"><div class="stat-label">รอบปัจจุบัน</div><div class="stat-value" style="font-size:20px;">${curRound.label}</div><div class="stat-sub">${state.qualified[state.currentRound]?.length||0} คน</div></div>
+      <div class="stat-card"><div class="stat-label">ส่งคะแนนแล้ว</div><div class="stat-value">${submittedCount}<span style="font-size:16px;color:var(--text2)">/${totalJudges}</span></div><div class="stat-sub">กรรมการ</div></div>
+    </div>
+    <div class="card">
+      <div class="section-title">สถานะการส่งคะแนน — ${curRound.label}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+        ${state.judges.map(j=>{
+          const done = state.submitted?.[j.id]?.[state.currentRound];
+          return `<div style="display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid ${done?'var(--green)':'var(--border)'};border-radius:8px;padding:8px 14px;">
+            <div style="width:8px;height:8px;border-radius:50%;background:${done?'var(--green)':'var(--text3)'}"></div>
+            <div>
+              <div style="font-size:13px;font-weight:500;">${j.name}</div>
+              <div style="font-size:11px;color:var(--text3);">${done?'✓ ส่งแล้ว':'รอส่งคะแนน'}</div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+ 
+function renderAdminRound() {
+  const html = ROUNDS.map((r,idx)=>{
+    const isOpen = state.openRounds.includes(r.key);
+    const isCurrent = r.key===state.currentRound;
+    const qSize = state.qualified[r.key]?.length||0;
+    const prevRound = r.prev ? getRound(r.prev) : null;
+    const submittedCount = state.judges.filter(j=>state.submitted?.[j.id]?.[r.key]).length;
+    const allSubmitted = submittedCount === state.judges.length;
+    let statusBadge = '';
+    if(!isOpen) statusBadge = '<span class="badge badge-gray">ล็อก</span>';
+    else if(isCurrent) statusBadge = '<span class="badge badge-gold">กำลังใช้งาน</span>';
+    else statusBadge = '<span class="badge badge-green">เปิดแล้ว</span>';
+ 
+    return `<div class="card mb-2">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="font-size:24px;font-weight:300;color:var(--gold);min-width:60px;">${r.label}</div>
+          ${statusBadge}
+          <div style="font-size:12px;color:var(--text3);">${qSize} คน | ส่งคะแนน ${submittedCount}/${state.judges.length}</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          ${isCurrent && isOpen && allSubmitted && idx<ROUNDS.length-1 ? 
+            `<button class="btn btn-gold btn-sm" onclick="prepareAdvance('${r.key}')">ตัดรอบถัดไป ›</button>` : ''}
+          ${isCurrent && isOpen && !allSubmitted ?
+            `<span style="font-size:11px;color:var(--text3);align-self:center;">รอกรรมการส่งครบ (${submittedCount}/${state.judges.length})</span>` : ''}
+        </div>
+      </div>
+      <div>
+        <div class="section-title">เกณฑ์คะแนน</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          ${r.criteria.map(c=>`<span class="badge badge-blue">${c}</span>`).join('')}
+          <span class="badge badge-gray">แต่ละหัวข้อ max ${MAX_SCORE} คะแนน</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+  return html;
+}
+ 
+function renderAdminJudges() {
+  const rows = state.judges.map(j=>`<tr>
+    <td><div style="font-weight:500">${j.name}</div><div style="font-size:11px;color:var(--text3)">${j.role||'กรรมการ'}</div></td>
+    <td><code style="font-size:12px;color:var(--text2)">${j.id}</code></td>
+    <td>${ROUNDS.map(r=>{
+      const done = state.submitted?.[j.id]?.[r.key];
+      return `<span title="${r.label}" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${done?'var(--green)':'var(--bg4)'};border:1px solid ${done?'var(--green)':'var(--border)'};margin:0 2px"></span>`;
+    }).join('')}</td>
+    <td><button class="btn btn-danger btn-sm" onclick="removeJudge('${j.id}')">ลบ</button></td>
+  </tr>`).join('');
+  return `
+    <div style="display:flex;justify-content:flex-end;margin-bottom:1rem;">
+      <button class="btn btn-gold" onclick="openModal('modal-add-judge')">+ เพิ่มกรรมการ</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <tr><th>ชื่อกรรมการ</th><th>ID</th><th>สถานะส่งคะแนน (T20 T15 T10 T5 T3)</th><th></th></tr>
+          ${rows}
+        </table>
+      </div>
+    </div>`;
+}
+ 
+function renderAdminResults() {
+  const roundKey = state.currentRound;
+  const round = getRound(roundKey);
+  const qIds = state.qualified[roundKey];
+  const ranked = getRankedQualified(roundKey);
+  const maxPoss = getMaxPossible(roundKey);
+ 
+  let html = `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px;">
+    <div>
+      <div class="section-title">คะแนนรวมทุกกรรมการ</div>
+      <h2 style="color:var(--gold)">${round.label}</h2>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+      ${ROUNDS.filter(r=>state.openRounds.includes(r.key)).map(r=>
+        `<button class="btn btn-sm ${r.key===roundKey?'btn-gold':''}" onclick="viewResultRound('${r.key}')">${r.label}</button>`
+      ).join('')}
+    </div>
+  </div>
+  <div class="card">
+    <div class="table-wrap">
+      <table>
+        <tr><th>#</th><th>หมายเลข</th><th>ชื่อ</th><th>ประเทศ</th>
+          ${round.criteria.map(c=>`<th>${c}</th>`).join('')}
+          <th>รวม</th><th>% คะแนน</th><th>สถานะ</th>
+        </tr>`;
+  
+  ranked.forEach((cid,idx)=>{
+    const c = getContestant(cid);
+    if(!c) return;
+    const total = getAllJudgesTotal(roundKey,cid);
+    const pct = maxPoss>0?(total/maxPoss*100).toFixed(1):0;
+    const nextRound = ROUNDS.find(r=>r.prev===roundKey);
+    const inNext = nextRound ? state.qualified[nextRound.key]?.includes(cid) : false;
+ 
+    let criteriaSum = {};
+    round.criteria.forEach((_,ci)=>{
+      let s=0;
+      state.judges.forEach(j=>{const v=parseFloat(getJudgeScore(j.id,roundKey,cid,ci));if(!isNaN(v))s+=v;});
+      criteriaSum[ci]=s;
+    });
+ 
+    html += `<tr>
+      <td class="rank-cell">${idx+1}</td>
+      <td><span class="badge badge-gray">${cid}</span></td>
+      <td style="font-weight:500;min-width:160px">${c.name}</td>
+      <td style="color:var(--text3);font-size:12px;">${c.country}</td>
+      ${round.criteria.map((_,ci)=>`<td style="color:var(--text2)">${criteriaSum[ci]||0}</td>`).join('')}
+      <td style="font-size:16px;font-weight:600;color:var(--gold)">${total}</td>
+      <td><div class="progress" style="width:80px;display:inline-flex">
+        <div class="progress-fill" style="width:${pct}%"></div>
+      </div> <span style="font-size:11px;color:var(--text3)">${pct}%</span></td>
+      <td>${inNext?`<span class="badge badge-green">ผ่านรอบ</span>`:''}</td>
+    </tr>`;
+  });
+  html += `</table></div></div>`;
+  return html;
+}
+function viewResultRound(key) {
+  state.currentRound=key; saveState();
+  renderAdmin();
+}
+ 
+function renderAdminAnnounce() {
+  const t3ids = state.qualified['top3'];
+  if(!t3ids||t3ids.length<3) return `
+    <div class="empty-state">
+      <div style="font-size:48px;margin-bottom:1rem;">♛</div>
+      <div>ยังไม่มีผู้ผ่านรอบ Top 3</div>
+      <div class="text-small text-muted mt-2">ต้องทำการตัดรอบจนถึง Top 3 ก่อน</div>
+    </div>`;
+ 
+  const ranked = getRankedQualified('top3');
+  const [id1,id2,id3] = ranked;
+  const c1=getContestant(id1), c2=getContestant(id2), c3=getContestant(id3);
+ 
+  return `<div style="text-align:center;padding:2rem 0;">
+    <div style="font-size:11px;letter-spacing:0.3em;color:var(--text3);text-transform:uppercase;margin-bottom:0.5rem;">Miss Universe Pageant 2025</div>
+    <h1 style="color:var(--gold);font-size:28px;letter-spacing:0.15em;margin-bottom:0.5rem;">ผลการประกวด</h1>
+    <div class="gold-line"></div>
+ 
+    <div class="podium-wrap mt-2">
+      <!-- 2nd -->
+      <div class="podium-spot">
+        <div class="podium-avatar" style="width:64px;height:64px;font-size:18px;">${getInitials(c2.name)}</div>
+        <div style="font-size:13px;font-weight:500;text-align:center;max-width:120px;">${c2.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${c2.country}</div>
+        <div class="podium-block" style="width:90px;height:80px;">2</div>
+      </div>
+      <!-- 1st -->
+      <div class="podium-spot">
+        <div style="font-size:32px;color:var(--gold);margin-bottom:4px;" class="crown-glow">♛</div>
+        <div class="podium-avatar" style="width:80px;height:80px;font-size:22px;border-color:var(--gold);border-width:3px;">${getInitials(c1.name)}</div>
+        <div style="font-size:15px;font-weight:600;text-align:center;color:var(--gold);max-width:140px;">${c1.name}</div>
+        <div style="font-size:12px;color:var(--text2)">${c1.country}</div>
+        <div class="podium-block" style="width:90px;height:110px;background:rgba(201,168,76,0.1);border-color:var(--gold);color:var(--gold);">1</div>
+      </div>
+      <!-- 3rd -->
+      <div class="podium-spot">
+        <div class="podium-avatar" style="width:56px;height:56px;font-size:16px;">${getInitials(c3.name)}</div>
+        <div style="font-size:12px;font-weight:500;text-align:center;max-width:110px;">${c3.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${c3.country}</div>
+        <div class="podium-block" style="width:90px;height:60px;">3</div>
+      </div>
+    </div>
+ 
+    <div class="gold-line"></div>
+    <div class="section-title mt-2">คะแนนรวม Top 3</div>
+    <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px;">
+      ${ranked.map((cid,i)=>{
+        const c=getContestant(cid);
+        const total=getAllJudgesTotal('top3',cid);
+        return `<div class="stat-card" style="min-width:160px;text-align:center;">
+          <div class="stat-label">${['🥇 อันดับ 1','🥈 อันดับ 2','🥉 อันดับ 3'][i]}</div>
+          <div style="font-size:13px;font-weight:500;margin:6px 0">${c.name}</div>
+          <div class="stat-value" style="font-size:22px;color:var(--gold)">${total}</div>
+          <div class="stat-sub">คะแนนรวม</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+ 
+// ===================== ADVANCE ROUNDS =====================
+function prepareAdvance(fromRound) {
+  const round = getRound(fromRound);
+  const nextRound = ROUNDS.find(r=>r.prev===fromRound);
+  if(!nextRound) return;
+  const ranked = getRankedQualified(fromRound);
+  const topN = ranked.slice(0, nextRound.size);
+  state.pendingAdvance = { from: fromRound, to: nextRound.key, ids: topN };
+ 
+  const contestants = topN.map(id=>{
+    const c = getContestant(id);
+    const total = getAllJudgesTotal(fromRound,id);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);">
+      <span style="color:var(--gold);font-weight:600;min-width:24px;">${topN.indexOf(id)+1}</span>
+      <span style="flex:1;font-size:13px">${c.name} <span style="color:var(--text3);font-size:11px">${c.country}</span></span>
+      <span style="color:var(--gold)">${total} คะแนน</span>
+    </div>`;
+  }).join('');
+ 
+  document.getElementById('advance-confirm-body').innerHTML = `
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;">
+      ผู้ผ่านเข้ารอบ <b style="color:var(--gold)">${nextRound.label}</b> จำนวน <b style="color:var(--text)">${nextRound.size} คน</b>
+    </p>
+    <div style="max-height:300px;overflow-y:auto;">${contestants}</div>`;
+  openModal('modal-advance');
+}
+function confirmAdvance() {
+  if(!state.pendingAdvance) return;
+  const {to, ids} = state.pendingAdvance;
+  state.qualified[to] = ids;
+  if(!state.openRounds.includes(to)) state.openRounds.push(to);
+  state.currentRound = to;
+  state.pendingAdvance = null;
+  saveState();
+  closeModal('modal-advance');
+  showToast(`เปิดรอบ ${getRound(to).label} เรียบร้อย ✓`);
+  renderAdmin();
+}
+ 
+// ===================== JUDGE MANAGEMENT =====================
+function addJudge() {
+  const name = document.getElementById('new-judge-name').value.trim();
+  const role = document.getElementById('new-judge-role').value.trim();
+  const pass = document.getElementById('new-judge-pass').value.trim();
+  if(!name||!pass) { showToast('กรอกชื่อและรหัสผ่าน','error'); return; }
+  const id = 'j'+Date.now();
+  state.judges.push({id,name,role:role||'กรรมการ',pass});
+  saveState();
+  closeModal('modal-add-judge');
+  document.getElementById('new-judge-name').value='';
+  document.getElementById('new-judge-role').value='';
+  document.getElementById('new-judge-pass').value='';
+  showToast('เพิ่มกรรมการเรียบร้อย ✓');
+  renderAdmin();
+}
+function removeJudge(id) {
+  if(!confirm('ลบกรรมการท่านนี้?')) return;
+  state.judges = state.judges.filter(j=>j.id!==id);
+  saveState();
+  showToast('ลบกรรมการเรียบร้อย');
+  renderAdmin();
+}
+ 
+// ===================== INIT =====================
+// Auto restore session
+if(state.currentJudge) {
+  enterJudge(state.currentJudge);
+} else if(state.isAdmin) {
+  showPage('page-admin'); renderAdmin();
+}
+</script>
+</body>
+</html>
